@@ -1,0 +1,54 @@
+{
+  "sagas": [
+    {
+      "id": "92b65009-0e65-4eef-8d2e-0ca753a03113-grupo-simples",
+      "nome": "Obra",
+      "ordem": 1,
+      "volumes": [
+        {
+          "arcos": [
+            {
+              "capitulos": [
+                {
+                  "arquivo": "writed/7e267752-62bb-4028-875e-703d6d9f798f.html",
+                  "cenas": [
+                    {
+                      "ancora": "cena-7e267752-62bb-4028-875e-703d6d9f798f",
+                      "avaliacao_conteudo": "pendente",
+                      "avisos_conteudo": [],
+                      "descricao": "",
+                      "id": "guia-7e267752-62bb-4028-875e-703d6d9f798f",
+                      "relevancia": "nao_avaliada",
+                      "titulo_cena": "1 oi",
+                      "visibilidade": "publica"
+                    }
+                  ],
+                  "data_publicacao": "2026-12-05",
+                  "estado_publicacao": "publicado",
+                  "id": "7e267752-62bb-4028-875e-703d6d9f798f",
+                  "numero": "1",
+                  "numero_url": 1,
+                  "ordem": 1,
+                  "palavras": 2,
+                  "personagens_ids": [],
+                  "publicado_em": "2026-12-05",
+                  "titulo": "1 oi",
+                  "url_publica": "/biblioteca/obra-1/capitulo-1/"
+                }
+              ],
+              "id": "92b65009-0e65-4eef-8d2e-0ca753a03113-arco-simples",
+              "nome": "Capítulos",
+              "ordem": 1
+            }
+          ],
+          "id": "92b65009-0e65-4eef-8d2e-0ca753a03113-volume-simples",
+          "nome": "Leitura",
+          "ordem": 1
+        }
+      ]
+    }
+  ],
+  "schema_version": 2,
+  "total_capitulos": 1,
+  "total_palavras": 2
+}

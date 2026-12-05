@@ -1,0 +1,21 @@
+[
+  {
+    "autor": "viola",
+    "capa_url": "/biblioteca/assets/imagens/marca.svg",
+    "endereco_publico": "obra-1",
+    "formato": "Publicação seriada",
+    "generos": [],
+    "id_obra": "92b65009-0e65-4eef-8d2e-0ca753a03113",
+    "ordem_catalogo": 1,
+    "sinopse": "s",
+    "slug": "obra-92b65009-0e65-4eef-8d2e-0ca753a03113",
+    "status": "Em Lançamento",
+    "tags": [],
+    "temas": [],
+    "titulo": "o",
+    "total_capitulos": 1,
+    "total_palavras": 2,
+    "ultima_publicacao": "2026-12-05",
+    "url_publica": "/biblioteca/obra-1/"
+  }
+]

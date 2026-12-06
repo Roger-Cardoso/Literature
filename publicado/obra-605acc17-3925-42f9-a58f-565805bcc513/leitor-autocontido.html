@@ -1,6 +1,60 @@
 <!doctype html>
 <html lang="pt-BR" data-theme="light">
-<head>
+<head><script>/* Tradução de marcações autorais para auxílios opcionais. Nenhuma atribuição é inferida. */
+window.SemanticaLiterature={
+ montar({obra,estrutura,raiz,area,destino}){
+  const entidades=new Map();
+  for(const p of obra.entidades||[])entidades.set(p.id,{nome:p.name,resumo:p.summary||'',tipo:p.type});
+  for(const p of (obra.personagens||[]).filter(p=>Unilit.revelar(p,obra.id_obra,estrutura)))entidades.set(p.id,{nome:p.nome,resumo:p.descricao_curta||'',tipo:'character'});
+  try{for(const p of JSON.parse(raiz.querySelector('script#story-entities[type="application/json"]')?.textContent||'[]'))if(p.id&&p.name&&!entidades.has(p.id))entidades.set(p.id,{nome:p.name,resumo:p.summary||'',tipo:p.type});}catch(_){}
+  const tokens=value=>String(value||'').trim().split(/\s+/).filter(Boolean);
+  const nomes=value=>tokens(value).map(id=>entidades.get(id)?.nome).filter(Boolean).join(', ');
+  const labels={spoken:'falado',written:'escrito',telepathy:'telepatia',internal_monologue:'monólogo interior',free_indirect:'discurso indireto livre',stream_of_consciousness:'fluxo de consciência',question:'pergunta',statement:'afirmação',response:'resposta',reply:'réplica',initiative:'iniciativa',exposition:'exposição',action:'ação',summary:'resumo',transition:'transição',backstory:'passado',reflection:'reflexão',general:'geral',architecture:'arquitetura',appearance:'aparência',sensory:'sensorial',internal:'interna',external:'externa',omniscient:'onisciente',variable:'variável',first_person:'primeira pessoa',second_person:'segunda pessoa',third_person:'terceira pessoa',third_person_limited:'terceira pessoa limitada',third_person_omniscient:'terceira pessoa onisciente',objective:'objetiva',multiple:'múltipla'};
+  const descrever=value=>tokens(value).map(v=>labels[v]||v.replaceAll('_',' ')).join(', ');
+  const salva=Unilit.ler('unilit:v2:semantica',{}),configuracao=salva&&typeof salva==='object'?salva:{};
+  const painel=document.createElement('details');painel.className='contexto-capitulo auxilios-opcoes';painel.dataset.semanticPanel='';
+  const resumo=document.createElement('summary');resumo.textContent='Auxílios de leitura';painel.append(resumo);
+  const status=document.createElement('p');status.className='contexto-pov';status.hidden=true;status.setAttribute('aria-live','polite');status.dataset.semanticPov='';raiz.before(status);
+  const controles={},grupos={locutores:[],referencias:[],relacoes:[],modos:[]};
+  for(const [chave,texto] of [['locutores','Identificar locutores e pensamentos'],['pov','Mostrar ponto de vista marcado'],['referencias','Consultar entidades mencionadas'],['relacoes','Navegar respostas e retomadas'],['modos','Distinguir narração e descrição']]){
+   const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.dataset.semanticOption=chave;input.checked=configuracao[chave]===true;label.className='opcao';label.append(input,document.createTextNode(texto));painel.append(label);controles[chave]=input;
+   input.onchange=()=>{const topo=area.getBoundingClientRect().top,ancora=[...raiz.querySelectorAll('p')].find(p=>p.getBoundingClientRect().bottom>topo),antes=ancora?.getBoundingClientRect().top;configuracao[chave]=input.checked;Unilit.salvar('unilit:v2:semantica',configuracao);aplicar();if(ancora)area.scrollTop+=ancora.getBoundingClientRect().top-antes;area.dispatchEvent(new Event('literature:auxilios'));};
+  }
+  const dialogo=document.createElement('dialog');dialogo.className='glossario-dialogo';dialogo.dataset.semanticEntity='';const titulo=document.createElement('h2'),descricao=document.createElement('p'),fechar=document.createElement('button');fechar.type='button';fechar.textContent='Fechar';titulo.id='semantica-entidade-titulo';dialogo.setAttribute('aria-labelledby',titulo.id);dialogo.append(titulo,descricao,fechar);destino.append(dialogo);let acionador;
+  fechar.onclick=()=>dialogo.close();dialogo.addEventListener('close',()=>acionador?.focus({preventScroll:true}));
+  const vistos=new Set(),primeiros=new Map();for(const el of raiz.querySelectorAll('[data-text-id]'))if(!primeiros.has(el.dataset.textId))primeiros.set(el.dataset.textId,el);
+  const adicionar=(el,texto,grupo,acao)=>{const tag=document.createElement(acao?'button':'span');tag.className='etiqueta-locutor semantica-'+grupo;tag.dataset.semanticHint=grupo;tag.textContent=texto;if(acao){tag.type='button';tag.onclick=acao;}el.before(tag);grupos[grupo].push(tag);return tag;};
+  for(const el of raiz.querySelectorAll('[data-locutor-id],[data-pensador-id],[data-speaker],[data-thinker],[data-target],[data-response-to],[data-reference],[data-callback],[data-narration-type],[data-description-aspect],[data-role="narration"],[data-role="description"]')){
+   const key=el.dataset.textId;if(key&&vistos.has(key))continue;if(key)vistos.add(key);
+   const pensamento=el.dataset.pensadorId||el.dataset.thinker,quem=el.dataset.displayName||nomes(pensamento||el.dataset.locutorId||el.dataset.speaker);
+   if(quem){const extras=[];if(el.dataset.addressee&&nomes(el.dataset.addressee))extras.push('para '+nomes(el.dataset.addressee));for(const value of [el.dataset.medium,el.dataset.speechAct,el.dataset.interactionRole,el.dataset.thoughtForm,el.dataset.thoughtType])if(value)extras.push(descrever(value));adicionar(el,(pensamento?'Pensamento · ':'')+quem+(extras.length?' · '+extras.join(' · '):''),'locutores');}
+   for(const id of tokens(el.dataset.target)){const entidade=entidades.get(id);if(!entidade)continue;let button;button=adicionar(el,'Consultar '+entidade.nome,'referencias',()=>{acionador=button;titulo.textContent=entidade.nome;descricao.textContent=entidade.resumo||'Sem descrição pública nesta edição.';dialogo.showModal();});button.setAttribute('aria-haspopup','dialog');}
+   for(const [campo,nome] of [['responseTo','Resposta a'],['reference','Referência a'],['callback','Retomada de']])for(const target of tokens(el.dataset[campo])){const alvo=primeiros.get(target);if(!alvo)continue;adicionar(el,nome+' “'+alvo.textContent.trim().slice(0,72)+'”','relacoes',()=>{alvo.tabIndex=-1;alvo.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});alvo.focus({preventScroll:true});});}
+   if(el.dataset.role==='narration'||el.dataset.role==='description')adicionar(el,(el.dataset.role==='narration'?'Narração':'Descrição')+([el.dataset.narrationType,el.dataset.descriptionAspect].filter(Boolean).length?' · '+[el.dataset.narrationType,el.dataset.descriptionAspect].filter(Boolean).map(descrever).join(' · '):''),'modos');
+  }
+  const secoes=[...raiz.querySelectorAll('[data-pov-id],[data-pov-character],[data-pov-type]')];
+  function nomePov(el){return el.dataset.povDisplayName||nomes(el.dataset.povId||el.dataset.povCharacter)||descrever(el.dataset.povType||el.dataset.povPerson);}
+  function atualizar(){
+   if(!controles.pov.checked||!secoes.length){status.hidden=true;return;}
+   const box=(area===document.documentElement?{top:0}:area.getBoundingClientRect()),y=Math.min(innerHeight-1,box.top+Math.max(1,area.clientHeight)*.3),x=Math.max(1,Math.min(innerWidth-1,raiz.getBoundingClientRect().left+24));
+   const candidatos=secoes.filter(s=>s.dataset.povScope==='interval').flatMap(s=>[...s.getClientRects()].filter(r=>r.top<=y&&r.bottom>y).map(r=>({s,distancia:x<r.left?r.left-x:x>r.right?x-r.right:0})));
+   candidatos.sort((a,b)=>b.distancia-a.distancia);let el=candidatos.at(-1)?.s;const ativas=[];
+   while(el&&raiz.contains(el)){if(el.matches('[data-pov-scope="interval"]'))ativas.push(el);el=el.parentElement;}
+   const base=secoes.find(s=>s.dataset.povScope==='document')||secoes.find(s=>s.dataset.povScope!=='interval');
+   const selecionada=ativas[0]||base;status.hidden=!selecionada;
+   status.textContent=ativas.length>1?'Ponto de vista · declarações sobrepostas: '+[...new Set(ativas.map(nomePov))].join(' / '):selecionada?'Ponto de vista · '+nomePov(selecionada)+(selecionada.dataset.focalization?' · focalização '+descrever(selecionada.dataset.focalization):''):'';
+  }
+  for(const [key,items] of Object.entries(grupos))controles[key].disabled=!items.length;controles.pov.disabled=!secoes.length;
+  function aplicar(){for(const [key,items] of Object.entries(grupos))for(const item of items)item.hidden=!controles[key].checked;atualizar();}
+  const ouvir=()=>atualizar(),scrollSource=area===document.documentElement?window:area;area.addEventListener('literature:layout',ouvir);scrollSource.addEventListener('scroll',ouvir,{passive:true});
+  if(Object.values(controles).every(c=>c.disabled)){const aviso=document.createElement('p');aviso.className='aviso-local';aviso.textContent='Este capítulo não possui marcações semânticas públicas. Os ajustes de conforto continuam disponíveis.';painel.append(aviso);}
+  destino.append(painel);aplicar();return {painel,atualizar,desmontar(){scrollSource.removeEventListener('scroll',ouvir);area.removeEventListener('literature:layout',ouvir);status.remove();dialogo.remove();painel.remove();}};
+ }
+};
+
+window.Unilit=window.Unilit||{ler(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},salvar(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},revelar(){return true}};
+window.IndeOfflineSemantics={current:null,container:null,dispose(){this.current?.desmontar();this.container?.remove();},mount(root,library){this.container=document.createElement('aside');root.before(this.container);this.current=SemanticaLiterature.montar({obra:{id_obra:library.id,entidades:library.entities||[]},estrutura:{sagas:[]},raiz:root,area:document.documentElement,destino:this.container});}};
+</script><style>[data-semantic-hint][hidden],[data-semantic-pov][hidden]{display:none!important}button[data-semantic-hint]{font:inherit;font-size:.8em;padding:.2em .4em;margin:.2em}dialog[data-semantic-entity]{max-width:min(36rem,90vw);color:CanvasText;background:Canvas}</style>
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1468,7 +1522,7 @@
   </aside>
 
   <!-- LIBRARY_DATA_START -->
-<script id="libraryData" type="text/plain" data-encoding="base64">eyJjb2xsZWN0aW9ucyI6W3siaWQiOiI5MmI2NTAwOS0wZTY1LTRlZWYtOGQyZS0wY2E3NTNhMDMxMTMtZ3J1cG8tc2ltcGxlcyIsInRpdGxlIjoiT2JyYSIsInZvbHVtZXMiOlt7ImFyY3MiOlt7ImNoYXB0ZXJzIjpbeyJpZCI6IjdlMjY3NzUyLTYyYmItNDAyOC04NzVlLTcwM2Q2ZDlmNzk4ZiIsIm9yZGVyIjowLCJ0aXRsZSI6IjEgb2kifV0sInRpdGxlIjoiQ2Fww610dWxvcyJ9XSwiaWQiOiI5MmI2NTAwOS0wZTY1LTRlZWYtOGQyZS0wY2E3NTNhMDMxMTMtdm9sdW1lLXNpbXBsZXMiLCJvcmRlciI6MCwidGl0bGUiOiJMZWl0dXJhIn1dfV0sImVudGl0aWVzIjpbXSwiaWQiOiI5MmI2NTAwOS0wZTY1LTRlZWYtOGQyZS0wY2E3NTNhMDMxMTMiLCJ0aXRsZSI6Im8iLCJ0b3RhbF9jaGFwdGVycyI6MSwidm9sdW1lcyI6W3siY2hhcHRlcnMiOlt7Imh0bWwiOiI8c2VjdGlvbiBpZD1cIjdlMjY3NzUyLTYyYmItNDAyOC04NzVlLTcwM2Q2ZDlmNzk4Zi0tY2VuYS03ZTI2Nzc1Mi02MmJiLTQwMjgtODc1ZS03MDNkNmQ5Zjc5OGZcIiBkYXRhLXNjb3BlPVwic2NlbmVcIj48cD5hYWFhYWFhYSBvaTwvcD48L3NlY3Rpb24+IiwiaWQiOiI3ZTI2Nzc1Mi02MmJiLTQwMjgtODc1ZS03MDNkNmQ5Zjc5OGYiLCJvcmRlciI6MCwidGl0bGUiOiIxIG9pIn1dLCJpZCI6IjkyYjY1MDA5LTBlNjUtNGVlZi04ZDJlLTBjYTc1M2EwMzExMy12b2x1bWUtc2ltcGxlcyIsIm9yZGVyIjowLCJ0aXRsZSI6IkxlaXR1cmEifV19</script>
+<script id="libraryData" type="text/plain" data-encoding="base64">eyJjb2xsZWN0aW9ucyI6W3siaWQiOiI2MDVhY2MxNy0zOTI1LTQyZjktYTU4Zi01NjU4MDViY2M1MTMtZ3J1cG8tc2ltcGxlcyIsInRpdGxlIjoiT2JyYSIsInZvbHVtZXMiOlt7ImFyY3MiOlt7ImNoYXB0ZXJzIjpbeyJpZCI6Ijk1ODU1Y2I5LWZhOTItNDUxZS04NDUxLWUzOTNjY2Y3Mjc3YiIsIm9yZGVyIjowLCJ0aXRsZSI6IlVtYSBub2l0ZSBubyBmYXJvbCJ9XSwidGl0bGUiOiJDYXDDrXR1bG9zIn1dLCJpZCI6IjYwNWFjYzE3LTM5MjUtNDJmOS1hNThmLTU2NTgwNWJjYzUxMy12b2x1bWUtc2ltcGxlcyIsIm9yZGVyIjowLCJ0aXRsZSI6IkxlaXR1cmEifV19XSwiZW50aXRpZXMiOlt7ImlkIjoiNjRmNjA5ODEtM2I4OC00ZWRkLTliM2ItMjdkODdiZjQyY2E5IiwibmFtZSI6IkxpYSIsInN1bW1hcnkiOiJDdWlkYSBkbyBmYXJvbCBlIG9ic2VydmEgbyBtb3ZpbWVudG8gZG8gbWFyLiIsInR5cGUiOiJjaGFyYWN0ZXIifSx7ImlkIjoiNmFhNDQzZTMtZDAwNi00ZWE4LWE1MDctZmY5OTExM2I3ODE0IiwibmFtZSI6IkNhaW8iLCJzdW1tYXJ5IjoiQW1pZ28gZGUgTGlhLCBhY29zdHVtYWRvIGEgY29uc2VydGFyIHBlcXVlbmFzIGNvaXNhcy4iLCJ0eXBlIjoiY2hhcmFjdGVyIn0seyJpZCI6IjIwZGJlN2EzLTI5YWQtNDcwZS1iZDNiLTIzYjFlZTIyNjM5YSIsIm5hbWUiOiJGYXJvbCBkYSBFbnNlYWRhIiwic3VtbWFyeSI6IlRvcnJlIGRlIHBlZHJhIHF1ZSBvcmllbnRhIG9zIGJhcmNvcyBkYSBlbnNlYWRhLiIsInR5cGUiOiJsb2NhdGlvbiJ9XSwiaWQiOiI2MDVhY2MxNy0zOTI1LTQyZjktYTU4Zi01NjU4MDViY2M1MTMiLCJ0aXRsZSI6IkEgbHV6IGRlIHZvbHRhIiwidG90YWxfY2hhcHRlcnMiOjEsInZvbHVtZXMiOlt7ImNoYXB0ZXJzIjpbeyJodG1sIjoiPHNlY3Rpb24gaWQ9XCI5NTg1NWNiOS1mYTkyLTQ1MWUtODQ1MS1lMzkzY2NmNzI3N2ItLWNlbmEtOTU4NTVjYjktZmE5Mi00NTFlLTg0NTEtZTM5M2NjZjcyNzdiXCIgZGF0YS1zY29wZT1cInNjZW5lXCIgZGF0YS1wb3YtdHlwZT1cInRoaXJkX3BlcnNvbl9saW1pdGVkXCIgZGF0YS1wb3YtcGVyc29uPVwidGhpcmRfcGVyc29uXCIgZGF0YS1mb2NhbGl6YXRpb249XCJpbnRlcm5hbFwiIGRhdGEtcG92LWNoYXJhY3Rlcj1cIjY0ZjYwOTgxLTNiODgtNGVkZC05YjNiLTI3ZDg3YmY0MmNhOVwiIGRhdGEtcG92LXNjb3BlPVwiZG9jdW1lbnRcIj48cD48c3BhbiBkYXRhLXJvbGU9XCJuYXJyYXRpb25cIiBkYXRhLW5hcnJhdGlvbi10eXBlPVwiYWN0aW9uXCIgZGF0YS10ZXh0LWlkPVwiMGVjNTk1NjUtNzY4Mi00ODNlLTg4ZjQtMzY5MjE3MjIxNzg3XCIgaWQ9XCI5NTg1NWNiOS1mYTkyLTQ1MWUtODQ1MS1lMzkzY2NmNzI3N2ItLXNlbS0wZWM1OTU2NS03NjgyLTQ4M2UtODhmNC0zNjkyMTcyMjE3ODdcIj5MaWEgZW5jb250cm91IENhaW8gZGlhbnRlIGRvIDwvc3Bhbj48c3BhbiBkYXRhLXJvbGU9XCJuYXJyYXRpb25cIiBkYXRhLW5hcnJhdGlvbi10eXBlPVwiYWN0aW9uXCIgZGF0YS10ZXh0LWlkPVwiMGVjNTk1NjUtNzY4Mi00ODNlLTg4ZjQtMzY5MjE3MjIxNzg3XCI+PHNwYW4gZGF0YS1yb2xlPVwiZW50aXR5LW1lbnRpb25cIiBkYXRhLXRhcmdldD1cIjIwZGJlN2EzLTI5YWQtNDcwZS1iZDNiLTIzYjFlZTIyNjM5YVwiIGRhdGEtdGV4dC1pZD1cImYyMDE2NWVlLTU2YzQtNGQwYy1iOWU3LTQ1NzkwZTdlN2IwYVwiIGlkPVwiOTU4NTVjYjktZmE5Mi00NTFlLTg0NTEtZTM5M2NjZjcyNzdiLS1zZW0tZjIwMTY1ZWUtNTZjNC00ZDBjLWI5ZTctNDU3OTBlN2U3YjBhXCI+RmFyb2wgZGEgRW5zZWFkYTwvc3Bhbj48L3NwYW4+PHNwYW4gZGF0YS1yb2xlPVwibmFycmF0aW9uXCIgZGF0YS1uYXJyYXRpb24tdHlwZT1cImFjdGlvblwiIGRhdGEtdGV4dC1pZD1cIjBlYzU5NTY1LTc2ODItNDgzZS04OGY0LTM2OTIxNzIyMTc4N1wiPi48L3NwYW4+IE8gbWFyIGVzdGF2YSBjYWxtbywgbWFzIGEgdG9ycmUgcGVybWFuZWNpYSBlc2N1cmEuPC9wPjxwPjxzcGFuIGRhdGEtcm9sZT1cImRpYWxvZ3VlXCIgZGF0YS1zcGVha2VyPVwiNjRmNjA5ODEtM2I4OC00ZWRkLTliM2ItMjdkODdiZjQyY2E5XCIgZGF0YS1hZGRyZXNzZWU9XCI2YWE0NDNlMy1kMDA2LTRlYTgtYTUwNy1mZjk5MTEzYjc4MTRcIiBkYXRhLW1lZGl1bT1cInNwb2tlblwiIGRhdGEtc3BlZWNoLWFjdD1cInF1ZXN0aW9uXCIgZGF0YS10ZXh0LWlkPVwiMzNmZTc2M2EtOTFiYS00MWM0LTgwN2YtOWM4YjVhZjViNjMwXCIgaWQ9XCI5NTg1NWNiOS1mYTkyLTQ1MWUtODQ1MS1lMzkzY2NmNzI3N2ItLXNlbS0zM2ZlNzYzYS05MWJhLTQxYzQtODA3Zi05YzhiNWFmNWI2MzBcIj7igJQgVm9jw6ogdHJvdXhlIGEgbGFudGVybmE/IOKAlCBwZXJndW50b3UgTGlhLjwvc3Bhbj48L3A+PHA+PHNwYW4gZGF0YS1yb2xlPVwiZGlhbG9ndWVcIiBkYXRhLXNwZWFrZXI9XCI2YWE0NDNlMy1kMDA2LTRlYTgtYTUwNy1mZjk5MTEzYjc4MTRcIiBkYXRhLWFkZHJlc3NlZT1cIjY0ZjYwOTgxLTNiODgtNGVkZC05YjNiLTI3ZDg3YmY0MmNhOVwiIGRhdGEtbWVkaXVtPVwic3Bva2VuXCIgZGF0YS1pbnRlcmFjdGlvbi1yb2xlPVwicmVzcG9uc2VcIiBkYXRhLXJlc3BvbnNlLXRvPVwiMzNmZTc2M2EtOTFiYS00MWM0LTgwN2YtOWM4YjVhZjViNjMwXCIgZGF0YS10ZXh0LWlkPVwiZTQzNDMxOTQtOGYyMC00MjAzLTlmOTgtNTBjNDFmMzExODU0XCIgaWQ9XCI5NTg1NWNiOS1mYTkyLTQ1MWUtODQ1MS1lMzkzY2NmNzI3N2ItLXNlbS1lNDM0MzE5NC04ZjIwLTQyMDMtOWY5OC01MGM0MWYzMTE4NTRcIj7igJQgVHJvdXhlLiBWYW1vcyBhY2VuZGVyIG8gY2FtaW5obyDigJQgcmVzcG9uZGV1IENhaW8uPC9zcGFuPjwvcD48cD48c3BhbiBkYXRhLXJvbGU9XCJkZXNjcmlwdGlvblwiIGRhdGEtdGFyZ2V0PVwiMjBkYmU3YTMtMjlhZC00NzBlLWJkM2ItMjNiMWVlMjI2MzlhXCIgZGF0YS1kZXNjcmlwdGlvbi1hc3BlY3Q9XCJhcHBlYXJhbmNlIGFyY2hpdGVjdHVyZVwiIGRhdGEtdGV4dC1pZD1cIjdkYWRjOTM4LTgyNzItNDE5YS04MDMwLTkzODU3ZWY5YTlkNVwiIGlkPVwiOTU4NTVjYjktZmE5Mi00NTFlLTg0NTEtZTM5M2NjZjcyNzdiLS1zZW0tN2RhZGM5MzgtODI3Mi00MTlhLTgwMzAtOTM4NTdlZjlhOWQ1XCI+TyBGYXJvbCBkYSBFbnNlYWRhIHRpbmhhIHBhcmVkZXMgY2xhcmFzIGUgdW1hIHBlcXVlbmEgcG9ydGEgYXp1bC48L3NwYW4+IE9zIGRvaXMgc3ViaXJhbSBvcyBkZWdyYXVzIGUgY29sb2NhcmFtIGEgbGFudGVybmEganVudG8gw6AgamFuZWxhLjwvcD48cD48c3BhbiBkYXRhLXJvbGU9XCJ0aG91Z2h0XCIgZGF0YS10aGlua2VyPVwiNjRmNjA5ODEtM2I4OC00ZWRkLTliM2ItMjdkODdiZjQyY2E5XCIgZGF0YS10aG91Z2h0LWZvcm09XCJpbnRlcm5hbF9tb25vbG9ndWVcIiBkYXRhLXRob3VnaHQtdHlwZT1cInJlZmxlY3Rpb25cIiBkYXRhLXRleHQtaWQ9XCJkNjcxYTIyNy0xMjM4LTQ2ZTAtODkxOS1hYzAxZThiZjFjOTFcIiBpZD1cIjk1ODU1Y2I5LWZhOTItNDUxZS04NDUxLWUzOTNjY2Y3Mjc3Yi0tc2VtLWQ2NzFhMjI3LTEyMzgtNDZlMC04OTE5LWFjMDFlOGJmMWM5MVwiPkFnb3JhIG5pbmd1w6ltIHZhaSB2b2x0YXIgcGFyYSBjYXNhIG5vIGVzY3VybywgcGVuc291IExpYS48L3NwYW4+PC9wPjxwPjxzcGFuIGRhdGEtcG92LXR5cGU9XCJvYmplY3RpdmVcIiBkYXRhLXBvdi1wZXJzb249XCJ0aGlyZF9wZXJzb25cIiBkYXRhLWZvY2FsaXphdGlvbj1cImV4dGVybmFsXCIgZGF0YS1wb3Ytc2NvcGU9XCJpbnRlcnZhbFwiIGRhdGEtdGV4dC1pZD1cIjExODY0YmIzLWIyOWItNGFiOS1hOWQ3LWUzM2IyY2RhZTIxNVwiIGlkPVwiOTU4NTVjYjktZmE5Mi00NTFlLTg0NTEtZTM5M2NjZjcyNzdiLS1zZW0tMTE4NjRiYjMtYjI5Yi00YWI5LWE5ZDctZTMzYjJjZGFlMjE1XCI+UXVhbmRvIGEgbHV6IGF0cmF2ZXNzb3UgYSB2aWRyYcOnYSwgdW0gYmFyY28gZGlzdGFudGUgcmVzcG9uZGV1IGNvbSB1bSBicmV2ZSB0b3F1ZSBkZSBzaW5vLjwvc3Bhbj48L3A+PC9zZWN0aW9uPiIsImlkIjoiOTU4NTVjYjktZmE5Mi00NTFlLTg0NTEtZTM5M2NjZjcyNzdiIiwib3JkZXIiOjAsInRpdGxlIjoiVW1hIG5vaXRlIG5vIGZhcm9sIn1dLCJpZCI6IjYwNWFjYzE3LTM5MjUtNDJmOS1hNThmLTU2NTgwNWJjYzUxMy12b2x1bWUtc2ltcGxlcyIsIm9yZGVyIjowLCJ0aXRsZSI6IkxlaXR1cmEifV19</script>
 <!-- LIBRARY_DATA_END -->
 
   <script>
@@ -2080,10 +2134,12 @@
       const parsed = sanitizeChapterHtml(raw);
       currentGlossary = glossaryMap(parsed.glossary);
       closeGlossary();
+      window.IndeOfflineSemantics?.dispose?.();
       els.reader.textContent = "";
       els.reader.appendChild(parsed.fragment);
       enhanceSemanticReading();
       enhanceGlossaryReading();
+      window.IndeOfflineSemantics?.mount?.(els.reader, library);
     }
 
     function enhanceSemanticReading() {
@@ -2141,7 +2197,7 @@
     }
 
     function chapterWords() {
-      return (els.reader.innerText.match(/\S+/g) || []).length;
+      const copy=els.reader.cloneNode(true);copy.querySelectorAll("[data-semantic-hint]").forEach(n=>n.remove());return (copy.textContent.match(/\S+/g) || []).length;
     }
 
     function povFromElement(el) {

@@ -1,15 +1,16 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<base href="/biblioteca/obra-92b65009-0e65-4eef-8d2e-0ca753a03113/">
-<link rel="canonical" href="https://www.literatura.roger.cardoso.nom.br/biblioteca/obra-1/">
+<base href="/obra-605acc17-3925-42f9-a58f-565805bcc513/">
+<link rel="canonical" href="https://www.literatura.roger.cardoso.nom.br/a-luz-de-volta/">
 
-<script id="inde-site" type="application/json">{"autor":"viola","descricao":"site","nome":"site","tema":"violeta"}</script><script>window.INDE_SITE=JSON.parse(document.getElementById("inde-site").textContent);</script>
+<script id="inde-site" type="application/json">{"autor":"Autoria de demonstração","descricao":"Uma Obra em novel e comic, para testar a publicação do INDE.","nome":"Biblioteca de teste — A luz de volta","tema":"violeta"}</script><script>window.INDE_SITE=JSON.parse(document.getElementById("inde-site").textContent);</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>A obra — site</title>
+    <title>A obra — Biblioteca de teste — A luz de volta</title>
     <link rel="stylesheet" href="../css-global/global.css">
     <style>
+        [hidden]{display:none!important}
         /* --- ESTILOS ESPECÍFICOS DA ENCICLOPÉDIA --- */
         body { max-width: 1000px; } /* Override do global para leitura mais confortável */
 
@@ -133,10 +134,10 @@
     <link rel="stylesheet" href="../css-global/reacoes.css?v=20261030-1">
 </head>
 <body class="page-obra">
-    <a class="skip-link" href="/biblioteca/obra-1/#ui-principal">Ir para a obra</a>
+    <a class="skip-link" href="/a-luz-de-volta/#ui-principal">Ir para a obra</a>
 
     <nav class="navbar">
-        <a href="../home/" class="logo" aria-label="site — início">site<span>.</span></a>
+        <a href="../home/" class="logo" aria-label="Biblioteca de teste — A luz de volta — início">Biblioteca de teste — A luz de volta<span>.</span></a>
         <a href="../home/" class="voltar-link">← Biblioteca</a>
     </nav>
 
@@ -146,9 +147,9 @@
         <section class="hero-obra">
             <div class="capa-container">
                 <img id="ui-capa" src="" alt="Capa Oficial" class="capa-oficial">
-                <a href="leitor-autocontido.html" download class="download-obra">↓ Baixar leitor offline</a>
+                <a id="ui-download-novel" href="leitor-autocontido.html" download class="download-obra">↓ Baixar leitor offline</a>
                 <a id="ui-btn-continuar" class="btn-ler" hidden>Continuar leitura</a>
-                <a id="ui-btn-ler" href="/biblioteca/obra-1/#" class="btn-ler">Ler Primeiro Capítulo</a>
+                <a id="ui-btn-ler" href="/a-luz-de-volta/#" class="btn-ler">Ler Primeiro Capítulo</a>
             </div>
 
             <div class="hero-info"><span class="eyebrow">Dentro deste universo</span>
@@ -182,6 +183,7 @@
             </div>
         </section>
 
+        <section id="versoes-comic" aria-label="Ler em comic" hidden></section>
         <section id="reacoes" aria-label="Reações à obra" hidden></section>
         <div class="tabs-container">
             <button class="tab-btn active" onclick="abrirAba('aba-indice', this)">Capítulos</button>
@@ -224,7 +226,7 @@
         <section id="comentarios" aria-label="Comentários da obra" hidden></section>
     </div>
 
-    <footer class="site-footer"><span class="footer-brand">site.</span><span class="footer-note">site</span><span>viola</span></footer>
+    <footer class="site-footer"><span class="footer-brand">Biblioteca de teste — A luz de volta.</span><span class="footer-note">Uma Obra em novel e comic, para testar a publicação do INDE.</span><span>Autoria de demonstração</span></footer>
     <script src="../js-global/guia-cenas.js?v=20261031-enderecos1"></script>
     <script src="../js-global/comentarios.js?v=20261031-enderecos1"></script>
     <script src="../js-global/reacoes.js?v=20261031-enderecos1"></script>
@@ -240,6 +242,7 @@
                     fetch('dados/estrutura.json',{cache:'no-store'})
                 ]);
                 
+                if(!resInfo.ok || !resEstrutura.ok)throw Error('Os dados desta obra não foram encontrados no endereço publicado.');
                 infoGlobal = await resInfo.json();
                 estruturaGlobal = await resEstrutura.json();
 
@@ -270,7 +273,7 @@
 
             } catch (erro) {
                 console.error("Erro Crítico:", erro);
-                document.getElementById('ui-carregamento').innerHTML = `Erro ao carregar arquivos JSON. Verifique se executou o gerador Python.`;
+                document.getElementById('ui-carregamento').innerHTML = `Erro ao carregar arquivos JSON. Volte à biblioteca ou tente recarregar a página.`;
             }
         }
         
@@ -309,11 +312,16 @@
             itens.forEach((item,i)=>{if(i)metadados.append(elemento('span','•','meta-dot'));metadados.append(item);});
 
             if (estruturaGlobal.total_capitulos > 0) {
+                document.getElementById('ui-btn-ler').textContent = 'Ler novel · Primeiro capítulo';
                 document.getElementById('ui-btn-ler').href = Unilit.urlCapitulo(Unilit.capitulos(estruturaGlobal)[0]);
             } else {
                 document.getElementById('ui-btn-ler').style.display = 'none';
             }
 
+            document.getElementById('ui-download-novel').hidden = !estruturaGlobal.total_capitulos;
+            document.querySelector('.progresso-leitura').hidden = !estruturaGlobal.total_capitulos;
+            const comics=infoGlobal.comics||[],versoes=document.getElementById('versoes-comic');versoes.replaceChildren();versoes.hidden=!comics.length;
+            if(comics.length){versoes.append(elemento('h2','Ler em comic'));for(const comic of comics){const link=elemento('a',comic.titulo+' · '+comic.quadros+' quadros','btn-ler');link.href=comic.url_publica;link.dataset.comic= comic.id;versoes.append(link);}}
             const tags=document.getElementById('ui-tags');tags.replaceChildren();
             [infoGlobal.formato,...(infoGlobal.generos||[]),...(infoGlobal.tags||[])].filter(Boolean).forEach((tag,i)=>tags.append(elemento('span',tag==='publicacao_seriada'?'Publicação seriada':tag,'tag '+(i===0?'tag-destaque':''))));
         }
@@ -340,7 +348,8 @@
             seletorSaga.innerHTML = '';
             
             if(!estruturaGlobal.sagas || estruturaGlobal.sagas.length === 0) {
-                seletorSaga.innerHTML = '<option>Nenhuma obra publicada</option>';
+                document.querySelector('.controle-volume').hidden=true;
+                document.getElementById('container-capitulos').textContent='Esta obra está disponível em comic. Escolha uma versão acima.';
                 return;
             }
 

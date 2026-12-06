@@ -1,21 +1,33 @@
 [
   {
-    "autor": "viola",
-    "capa_url": "/biblioteca/assets/imagens/marca.svg",
-    "endereco_publico": "obra-1",
+    "autor": "Autoria de demonstração",
+    "capa_url": "/assets/imagens/marca.svg",
+    "comics": [
+      {
+        "id": "daf57b9e-9839-4c82-b4a6-cf3f37b216c4",
+        "quadros": 3,
+        "titulo": "A luz de volta — comic",
+        "url_publica": "/a-luz-de-volta/comic/a-luz-de-volta-em-quadros/"
+      }
+    ],
+    "endereco_publico": "a-luz-de-volta",
     "formato": "Publicação seriada",
+    "formatos": [
+      "novel",
+      "comic"
+    ],
     "generos": [],
-    "id_obra": "92b65009-0e65-4eef-8d2e-0ca753a03113",
+    "id_obra": "605acc17-3925-42f9-a58f-565805bcc513",
     "ordem_catalogo": 1,
-    "sinopse": "s",
-    "slug": "obra-92b65009-0e65-4eef-8d2e-0ca753a03113",
+    "sinopse": "Lia e Caio encontram uma maneira simples de devolver a luz ao farol.",
+    "slug": "obra-605acc17-3925-42f9-a58f-565805bcc513",
     "status": "Em Lançamento",
     "tags": [],
     "temas": [],
-    "titulo": "o",
+    "titulo": "A luz de volta",
     "total_capitulos": 1,
-    "total_palavras": 2,
-    "ultima_publicacao": "2026-12-05",
-    "url_publica": "/biblioteca/obra-1/"
+    "total_palavras": 84,
+    "ultima_publicacao": "2026-12-06",
+    "url_publica": "/a-luz-de-volta/"
   }
 ]

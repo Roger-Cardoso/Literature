@@ -1,5 +1,5 @@
 {
-  "caminho_base": "/biblioteca",
+  "caminho_base": "",
   "comentarios": {
     "api_url": "https://inde-comments-literature.literature-comments.workers.dev",
     "ativado": true,

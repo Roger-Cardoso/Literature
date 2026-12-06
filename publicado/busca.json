@@ -1,16 +1,22 @@
 {
   "itens": [
     {
-      "texto": "s",
+      "texto": "Lia e Caio encontram uma maneira simples de devolver a luz ao farol.",
       "tipo": "obra",
-      "titulo": "o",
-      "url": "/biblioteca/obra-1/"
+      "titulo": "A luz de volta",
+      "url": "/a-luz-de-volta/"
+    },
+    {
+      "texto": "",
+      "tipo": "comic",
+      "titulo": "A luz de volta — comic",
+      "url": "/a-luz-de-volta/comic/a-luz-de-volta-em-quadros/"
     },
     {
       "texto": "",
       "tipo": "capitulo",
-      "titulo": "1 oi",
-      "url": "/biblioteca/obra-1/capitulo-1/"
+      "titulo": "Uma noite no farol",
+      "url": "/a-luz-de-volta/capitulo-1/"
     }
   ],
   "schema_version": 2

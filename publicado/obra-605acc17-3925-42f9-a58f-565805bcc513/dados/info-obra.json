@@ -1,0 +1,75 @@
+{
+  "autor": "Autoria de demonstração",
+  "avisos_conteudo": [],
+  "capa": {
+    "alt": "Capa de A luz de volta",
+    "src": "/assets/imagens/marca.svg"
+  },
+  "capa_url": "/assets/imagens/marca.svg",
+  "comics": [
+    {
+      "id": "daf57b9e-9839-4c82-b4a6-cf3f37b216c4",
+      "quadros": 3,
+      "titulo": "A luz de volta — comic",
+      "url_publica": "/a-luz-de-volta/comic/a-luz-de-volta-em-quadros/"
+    }
+  ],
+  "endereco_publico": "a-luz-de-volta",
+  "enderecos_anteriores": [],
+  "entidades": [
+    {
+      "id": "64f60981-3b88-4edd-9b3b-27d87bf42ca9",
+      "name": "Lia",
+      "summary": "Cuida do farol e observa o movimento do mar.",
+      "type": "character"
+    },
+    {
+      "id": "6aa443e3-d006-4ea8-a507-ff99113b7814",
+      "name": "Caio",
+      "summary": "Amigo de Lia, acostumado a consertar pequenas coisas.",
+      "type": "character"
+    },
+    {
+      "id": "20dbe7a3-29ad-470e-bd3b-23b1ee22639a",
+      "name": "Farol da Enseada",
+      "summary": "Torre de pedra que orienta os barcos da enseada.",
+      "type": "location"
+    }
+  ],
+  "estado_obra": "em_andamento",
+  "estado_publicacao": "publicado",
+  "formato": "Publicação seriada",
+  "formatos": [
+    "novel",
+    "comic"
+  ],
+  "generos": [],
+  "id_obra": "605acc17-3925-42f9-a58f-565805bcc513",
+  "idioma": "pt-BR",
+  "lore": [],
+  "ordem_catalogo": 1,
+  "personagens": [
+    {
+      "aliases": [],
+      "descricao_curta": "Cuida do farol e observa o movimento do mar.",
+      "id": "64f60981-3b88-4edd-9b3b-27d87bf42ca9",
+      "nome": "Lia"
+    },
+    {
+      "aliases": [],
+      "descricao_curta": "Amigo de Lia, acostumado a consertar pequenas coisas.",
+      "id": "6aa443e3-d006-4ea8-a507-ff99113b7814",
+      "nome": "Caio"
+    }
+  ],
+  "schema_version": 2,
+  "sinopse": "Lia e Caio encontram uma maneira simples de devolver a luz ao farol.",
+  "slug": "obra-605acc17-3925-42f9-a58f-565805bcc513",
+  "status": "Em Lançamento",
+  "tags": [],
+  "temas": [],
+  "titulo": "A luz de volta",
+  "total_capitulos": 1,
+  "total_palavras": 84,
+  "url_publica": "/a-luz-de-volta/"
+}
